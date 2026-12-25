@@ -18,8 +18,8 @@ class FakeArgs:
 def test_learn_writes_template_from_fixture_html(monkeypatch, tmp_path):
     monkeypatch.setattr("gridreport.learn.TEMPLATES_ROOT", tmp_path)
     fixture_html = (
-        '<div style="color:#004E42">a</div>' * 5
-        + '<div style="color:#FD7BDF">b</div>' * 3
+        '<div style="color:#1F5C99">a</div>' * 5
+        + '<div style="color:#F2A65A">b</div>' * 3
         + '<img src="/logo.png" alt="logo">'
     )
     monkeypatch.setattr("gridreport.learn.fetch_site", lambda url: (fixture_html, [], "https://example.com"))
@@ -29,7 +29,7 @@ def test_learn_writes_template_from_fixture_html(monkeypatch, tmp_path):
 
     assert exit_code == 0
     meta = json.loads((tmp_path / "testbrand" / "meta.json").read_text())
-    assert meta["colors"]["primary"] == "#004e42"
+    assert meta["colors"]["primary"] == "#1f5c99"
     assert (tmp_path / "testbrand" / "theme.css").exists()
 
 
@@ -69,15 +69,15 @@ def test_learn_rejects_a_path_traversal_name_cleanly(monkeypatch, tmp_path, caps
 # --- functional audit (task 10) regression tests ---
 
 @pytest.mark.parametrize("url,expected", [
-    ("https://manucurist.com", "manucurist"),
-    ("https://www.manucurist.com/en", "manucurist"),
-    ("https://shopy-science.io", "shopy-science"),
+    ("https://acme.example", "acme"),
+    ("https://www.acme.example/en", "acme"),
+    ("https://acme-labs.example", "acme-labs"),
     ("http://localhost:8000/index.html", "localhost"),
     # a capitalized URL must still derive a lowercase brand: a case-sensitive
-    # removeprefix leaves 'WWW.' in place, and a 'Manucurist' template dir would
-    # not match `render --brand manucurist` on a case-sensitive filesystem
-    ("https://Manucurist.com", "manucurist"),
-    ("https://WWW.Manucurist.com", "manucurist"),
+    # removeprefix leaves 'WWW.' in place, and a 'Acme' template dir would
+    # not match `render --brand acme` on a case-sensitive filesystem
+    ("https://Acme.example", "acme"),
+    ("https://WWW.Acme.example", "acme"),
 ])
 def test_derive_name_yields_a_name_the_sanitizer_accepts(url, expected):
     # the bare netloc keeps the TLD's dot, which sanitize_brand_name rejects - so
@@ -91,11 +91,11 @@ def test_derive_name_yields_a_name_the_sanitizer_accepts(url, expected):
 
 def test_learn_without_a_name_flag_derives_the_brand_from_the_url(monkeypatch, tmp_path):
     monkeypatch.setattr("gridreport.learn.TEMPLATES_ROOT", tmp_path)
-    html = '<div style="color:#004E42">a</div>' * 5 + '<div style="color:#FD7BDF">b</div>' * 3
-    monkeypatch.setattr("gridreport.learn.fetch_site", lambda url: (html, [], "https://manucurist.com"))
+    html = '<div style="color:#1F5C99">a</div>' * 5 + '<div style="color:#F2A65A">b</div>' * 3
+    monkeypatch.setattr("gridreport.learn.fetch_site", lambda url: (html, [], "https://acme.example"))
 
-    assert learn_command(FakeArgs(url="https://www.manucurist.com/")) == 0
-    assert (tmp_path / "manucurist" / "theme.css").exists()
+    assert learn_command(FakeArgs(url="https://www.acme.example/")) == 0
+    assert (tmp_path / "acme" / "theme.css").exists()
 
 
 def test_a_malformed_logo_href_continues_without_a_logo(monkeypatch, tmp_path, capsys):
@@ -105,8 +105,8 @@ def test_a_malformed_logo_href_continues_without_a_logo(monkeypatch, tmp_path, c
     monkeypatch.setattr("gridreport.learn.TEMPLATES_ROOT", tmp_path)
     html = (
         '<img src="http://[::1/logo.png" alt="logo">'
-        + '<div style="color:#004E42">a</div>' * 5
-        + '<div style="color:#FD7BDF">b</div>' * 3
+        + '<div style="color:#1F5C99">a</div>' * 5
+        + '<div style="color:#F2A65A">b</div>' * 3
     )
     monkeypatch.setattr("gridreport.learn.fetch_site", lambda url: (html, [], "https://example.com"))
 
@@ -119,20 +119,20 @@ def test_a_malformed_logo_href_continues_without_a_logo(monkeypatch, tmp_path, c
 
 def test_a_root_relative_logo_href_resolves_against_the_post_redirect_origin(monkeypatch, tmp_path):
     # same root cause as the stylesheet fix in fetch.py: fetch_site's base_origin
-    # is the post-redirect origin (e.g. manucurist.com -> www.manucurist.com), but
+    # is the post-redirect origin (e.g. acme.example -> www.acme.example), but
     # the logo href was being joined against the pre-redirect args.url instead -
     # so a root-relative href resolved to the wrong host and download_binary
     # rejected it as cross-origin against base_origin
     monkeypatch.setattr("gridreport.learn.TEMPLATES_ROOT", tmp_path)
     html = (
         '<img src="/logo.png" alt="logo">'
-        + '<div style="color:#004E42">a</div>' * 5
-        + '<div style="color:#FD7BDF">b</div>' * 3
+        + '<div style="color:#1F5C99">a</div>' * 5
+        + '<div style="color:#F2A65A">b</div>' * 3
     )
     # args.url is pre-redirect; base_origin is where fetch_site actually landed
     monkeypatch.setattr(
         "gridreport.learn.fetch_site",
-        lambda url: (html, [], "https://www.manucurist.com"),
+        lambda url: (html, [], "https://www.acme.example"),
     )
     seen_urls = []
 
@@ -144,5 +144,5 @@ def test_a_root_relative_logo_href_resolves_against_the_post_redirect_origin(mon
 
     monkeypatch.setattr("gridreport.learn.download_binary", fake_download_binary)
 
-    assert learn_command(FakeArgs(url="https://manucurist.com", name="redirected")) == 0
-    assert seen_urls == ["https://www.manucurist.com/logo.png"]
+    assert learn_command(FakeArgs(url="https://acme.example", name="redirected")) == 0
+    assert seen_urls == ["https://www.acme.example/logo.png"]

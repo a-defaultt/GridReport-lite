@@ -11,29 +11,29 @@ def test_learn_then_render_end_to_end(monkeypatch, tmp_path):
     templates_root = tmp_path / ".gridreport" / "templates"
     monkeypatch.setattr("gridreport.learn.TEMPLATES_ROOT", templates_root)
 
-    manucurist_html = (FIXTURES / "manucurist_home.html").read_text(encoding="utf-8", errors="replace")
-    monkeypatch.setattr("gridreport.learn.fetch_site", lambda url: (manucurist_html, [], "https://manucurist.com"))
+    acme_html = (FIXTURES / "acme_home.html").read_text(encoding="utf-8", errors="replace")
+    monkeypatch.setattr("gridreport.learn.fetch_site", lambda url: (acme_html, [], "https://acme.example"))
     monkeypatch.setattr("gridreport.learn.download_binary", lambda url, origin: None)
 
     from gridreport.learn import learn_command
 
     class FakeArgs:
-        url = "https://manucurist.com"
-        name = "manucurist"
+        url = "https://acme.example"
+        name = "acme"
         primary = secondary = accent = logo = None
 
     assert learn_command(FakeArgs()) == 0
-    assert (templates_root / "manucurist" / "theme.css").exists()
+    assert (templates_root / "acme" / "theme.css").exists()
 
-    meta = json.loads((templates_root / "manucurist" / "meta.json").read_text())
-    assert meta["colors"]["primary"] == "#004e42"
+    meta = json.loads((templates_root / "acme" / "meta.json").read_text())
+    assert meta["colors"]["primary"] == "#1f5c99"
 
     md_file = tmp_path / "report.md"
     md_file.write_text("# A Real Report\n\n" + ("Some paragraph content.\n\n" * 100) + "\n| a | b |\n|---|---|\n| 1 | 2 |\n")
     out_pdf = tmp_path / "report.pdf"
 
     result = subprocess.run(
-        [sys.executable, "-m", "gridreport.cli", "render", str(md_file), "-o", str(out_pdf), "--brand", "manucurist"],
+        [sys.executable, "-m", "gridreport.cli", "render", str(md_file), "-o", str(out_pdf), "--brand", "acme"],
         capture_output=True, text=True,
         env={**os.environ, "HOME": str(tmp_path)},
     )

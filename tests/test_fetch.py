@@ -180,7 +180,7 @@ def test_stylesheet_sampling_dedupes_before_applying_the_limit():
     )
     assert find_stylesheet_urls(html, limit=3) == ["/a.css", "/b.css", "/c.css"]
 
-    fixture = (FIXTURES / "manucurist_home.html").read_text(encoding="utf-8", errors="replace")
+    fixture = (FIXTURES / "acme_home.html").read_text(encoding="utf-8", errors="replace")
     sampled = find_stylesheet_urls(fixture)
     assert len(sampled) == 5
     assert len(set(sampled)) == 5, f"duplicates consumed the budget: {sampled}"
@@ -211,11 +211,11 @@ def test_a_broken_stylesheet_href_skips_that_sheet_not_the_whole_scan(monkeypatc
                 b'<link rel="stylesheet" href="http://[::1/bad.css">'
                 b'<link rel="stylesheet" href="/good.css">'
             ), url
-        return b".x{color:#004e42}", url
+        return b".x{color:#1f5c99}", url
 
     monkeypatch.setattr(fetch_module, "_get", fake_get)
     html, css_texts, _ = fetch_site("https://example.com/")
-    assert css_texts == [".x{color:#004e42}"]
+    assert css_texts == [".x{color:#1f5c99}"]
 
 
 # --- final branch review regression test ---
@@ -261,10 +261,10 @@ def test_fetch_site_uses_the_post_redirect_url_for_same_origin_checks(monkeypatc
             html = b'<link rel="stylesheet" href="https://www.example.com/style.css">'
             return html, "https://www.example.com/"  # redirected here
         if url == "https://www.example.com/style.css":
-            return b".x{color:#004e42}", url
+            return b".x{color:#1f5c99}", url
         raise AssertionError(f"unexpected fetch: {url}")
 
     monkeypatch.setattr(fetch_module, "_get", fake_get)
     html, css_texts, base_origin = fetch_site("https://example.com/")
     assert base_origin == "https://www.example.com"
-    assert css_texts == [".x{color:#004e42}"]
+    assert css_texts == [".x{color:#1f5c99}"]

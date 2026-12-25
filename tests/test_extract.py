@@ -6,14 +6,14 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 def test_extract_colors_ranks_by_frequency_and_excludes_grayscale():
     texts = [
-        '<div style="color: #004E42">A</div>' * 5,
-        '<div style="color: #FD7BDF">B</div>' * 3,
+        '<div style="color: #1F5C99">A</div>' * 5,
+        '<div style="color: #F2A65A">B</div>' * 3,
         '<div style="color: #FFFFFF">white noise</div>' * 20,
         '<div style="color: #000000">black noise</div>' * 20,
-        '<div style="color: #20124d">C</div>' * 1,
+        '<div style="color: #5b2a86">C</div>' * 1,
     ]
     result = extract_colors(texts, max_colors=3)
-    assert result == ["#004e42", "#fd7bdf", "#20124d"]
+    assert result == ["#1f5c99", "#f2a65a", "#5b2a86"]
 
 
 def test_extract_colors_returns_fewer_than_max_when_input_is_sparse():
@@ -26,24 +26,23 @@ def test_extract_colors_handles_no_colors_at_all():
     assert result == []
 
 
-def test_extract_logo_url_finds_real_manucurist_logo():
-    html = (FIXTURES / "manucurist_home.html").read_text(encoding="utf-8", errors="replace")
-    logo_url = extract_logo_url(html)
-    assert logo_url is not None
-    assert "logo" in logo_url.lower()
+def test_extract_logo_url_finds_the_logo_on_a_shop_page():
+    html = (FIXTURES / "acme_home.html").read_text(encoding="utf-8", errors="replace")
+    assert extract_logo_url(html) == (
+        "//www.acme.example/cdn/shop/files/Acme-Logo-dark.png?height=34&v=1700000001"
+    )
 
 
-def test_extract_logo_url_finds_real_shopy_science_logo():
-    html = (FIXTURES / "shopy_science_home.html").read_text(encoding="utf-8", errors="replace")
-    logo_url = extract_logo_url(html)
-    assert logo_url is not None
-    assert "logo" in logo_url.lower()
+def test_extract_logo_url_prefers_the_svg_logo_on_a_blog_page():
+    html = (FIXTURES / "acme_labs_home.html").read_text(encoding="utf-8", errors="replace")
+    assert extract_logo_url(html) == (
+        "https://acme-labs.example/wp-content/uploads/2021/02/Labs_Logo_SVG-01.svg"
+    )
 
 
-def test_extract_colors_finds_real_manucurist_palette():
-    html = (FIXTURES / "manucurist_home.html").read_text(encoding="utf-8", errors="replace")
-    colors = extract_colors([html], max_colors=3)
-    assert "#004e42" in colors  # the real brand green, confirmed by hand on 2026-08-03
+def test_extract_colors_finds_the_brand_palette_among_grays():
+    html = (FIXTURES / "acme_home.html").read_text(encoding="utf-8", errors="replace")
+    assert extract_colors([html], max_colors=3) == ["#1f5c99", "#5b2a86", "#f2a65a"]
 
 
 def test_extract_colors_finds_nothing_on_tailwind_style_site():

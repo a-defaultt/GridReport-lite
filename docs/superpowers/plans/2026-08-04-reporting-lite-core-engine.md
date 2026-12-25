@@ -124,11 +124,11 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
-Copy the validated default theme (exact content from `/home/ahmed/.claude/skills/md-to-pdf/assets/themes/default.css`) to `gridreport/themes/default.css` verbatim — it is already tested and working, no changes needed.
+Copy the validated default theme (exact content from `~/.claude/skills/md-to-pdf/assets/themes/default.css`) to `gridreport/themes/default.css` verbatim — it is already tested and working, no changes needed.
 
 ```bash
 mkdir -p gridreport/themes
-cp /home/ahmed/.claude/skills/md-to-pdf/assets/themes/default.css gridreport/themes/default.css
+cp ~/.claude/skills/md-to-pdf/assets/themes/default.css gridreport/themes/default.css
 ```
 
 - [ ] **Step 4: Install in editable mode and run test to verify it passes**
@@ -163,14 +163,14 @@ from gridreport.extract import extract_colors
 
 def test_extract_colors_ranks_by_frequency_and_excludes_grayscale():
     texts = [
-        '<div style="color: #004E42">A</div>' * 5,
-        '<div style="color: #FD7BDF">B</div>' * 3,
+        '<div style="color: #1F5C99">A</div>' * 5,
+        '<div style="color: #F2A65A">B</div>' * 3,
         '<div style="color: #FFFFFF">white noise</div>' * 20,
         '<div style="color: #000000">black noise</div>' * 20,
-        '<div style="color: #20124d">C</div>' * 1,
+        '<div style="color: #5b2a86">C</div>' * 1,
     ]
     result = extract_colors(texts, max_colors=3)
-    assert result == ["#004e42", "#fd7bdf", "#20124d"]
+    assert result == ["#1f5c99", "#f2a65a", "#5b2a86"]
 
 
 def test_extract_colors_returns_fewer_than_max_when_input_is_sparse():
@@ -245,13 +245,13 @@ git commit -m "Add color and logo extraction from HTML/CSS text"
 
 ---
 
-### Task 3: Logo URL extraction against real fixtures
+### Task 3: Logo URL extraction against page fixtures
 
 **Files:**
 - Modify: `tests/test_extract.py`
 
 **Interfaces:**
-- Consumes: `extract_logo_url` from Task 2 (already implemented — this task adds coverage against real-world HTML, which may surface bugs the synthetic tests in Task 2 didn't catch, e.g. attribute ordering).
+- Consumes: `extract_logo_url` from Task 2 (already implemented — this task adds coverage against full-page HTML, which may surface bugs the synthetic tests in Task 2 didn't catch, e.g. attribute ordering).
 
 - [ ] **Step 1: Write the failing test**
 
@@ -263,24 +263,24 @@ from gridreport.extract import extract_logo_url, extract_colors
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def test_extract_logo_url_finds_real_manucurist_logo():
-    html = (FIXTURES / "manucurist_home.html").read_text(encoding="utf-8", errors="replace")
+def test_extract_logo_url_finds_the_logo_on_a_shop_page():
+    html = (FIXTURES / "acme_home.html").read_text(encoding="utf-8", errors="replace")
     logo_url = extract_logo_url(html)
     assert logo_url is not None
     assert "logo" in logo_url.lower()
 
 
-def test_extract_logo_url_finds_real_shopy_science_logo():
-    html = (FIXTURES / "shopy_science_home.html").read_text(encoding="utf-8", errors="replace")
+def test_extract_logo_url_prefers_the_svg_logo_on_a_blog_page():
+    html = (FIXTURES / "acme_labs_home.html").read_text(encoding="utf-8", errors="replace")
     logo_url = extract_logo_url(html)
     assert logo_url is not None
     assert "logo" in logo_url.lower()
 
 
-def test_extract_colors_finds_real_manucurist_palette():
-    html = (FIXTURES / "manucurist_home.html").read_text(encoding="utf-8", errors="replace")
+def test_extract_colors_finds_the_brand_palette_among_grays():
+    html = (FIXTURES / "acme_home.html").read_text(encoding="utf-8", errors="replace")
     colors = extract_colors([html], max_colors=3)
-    assert "#004e42" in colors  # the real brand green, confirmed by hand on 2026-08-03
+    assert "#1f5c99" in colors
 
 
 def test_extract_colors_finds_nothing_on_tailwind_style_site():
@@ -292,7 +292,7 @@ def test_extract_colors_finds_nothing_on_tailwind_style_site():
 - [ ] **Step 2: Run test to verify it fails or passes**
 
 Run: `pytest tests/test_extract.py -v`
-Expected: these should PASS immediately since Task 2's implementation already handles this — this task exists to lock in real-world behavior as a regression test, not to add new code. If any of these fail, the extraction regexes need adjusting to handle the real fixture's actual markup before moving on.
+Expected: these should PASS immediately since Task 2's implementation already handles this — this task exists to lock in full-page behavior as a regression test, not to add new code. If any of these fail, the extraction regexes need adjusting to handle the fixture's actual markup before moving on.
 
 - [ ] **Step 3: (only if Step 2 failed) fix `extract.py` until all fixture-based tests pass, then re-run**
 
@@ -300,7 +300,7 @@ Expected: these should PASS immediately since Task 2's implementation already ha
 
 ```bash
 git add tests/test_extract.py
-git commit -m "Lock in extraction behavior against real site fixtures"
+git commit -m "Lock in extraction behavior against page fixtures"
 ```
 
 ---
@@ -445,8 +445,8 @@ from gridreport.template import sanitize_brand_name, write_template
 
 
 def test_sanitize_brand_name_accepts_normal_names():
-    assert sanitize_brand_name("manucurist") == "manucurist"
-    assert sanitize_brand_name("shopy-science") == "shopy-science"
+    assert sanitize_brand_name("acme") == "acme"
+    assert sanitize_brand_name("acme-labs") == "acme-labs"
 
 
 def test_sanitize_brand_name_rejects_path_traversal():
@@ -897,8 +897,8 @@ class FakeArgs:
 def test_learn_writes_template_from_fixture_html(monkeypatch, tmp_path):
     monkeypatch.setattr("gridreport.learn.TEMPLATES_ROOT", tmp_path)
     fixture_html = (
-        '<div style="color:#004E42">a</div>' * 5
-        + '<div style="color:#FD7BDF">b</div>' * 3
+        '<div style="color:#1F5C99">a</div>' * 5
+        + '<div style="color:#F2A65A">b</div>' * 3
         + '<img src="/logo.png" alt="logo">'
     )
     monkeypatch.setattr("gridreport.learn.fetch_site", lambda url: (fixture_html, [], "https://example.com"))
@@ -908,7 +908,7 @@ def test_learn_writes_template_from_fixture_html(monkeypatch, tmp_path):
 
     assert exit_code == 0
     meta = json.loads((tmp_path / "testbrand" / "meta.json").read_text())
-    assert meta["colors"]["primary"] == "#004e42"
+    assert meta["colors"]["primary"] == "#1f5c99"
     assert (tmp_path / "testbrand" / "theme.css").exists()
 
 
@@ -1024,7 +1024,7 @@ git commit -m "Add learn command wiring fetch, extraction, and template writing"
 
 ---
 
-### Task 8: End-to-end integration test against real fixtures
+### Task 8: End-to-end integration test against page fixtures
 
 **Files:**
 - Create: `tests/test_integration.py`
@@ -1051,29 +1051,29 @@ def test_learn_then_render_end_to_end(monkeypatch, tmp_path):
     templates_root = tmp_path / ".gridreport" / "templates"
     monkeypatch.setattr("gridreport.learn.TEMPLATES_ROOT", templates_root)
 
-    manucurist_html = (FIXTURES / "manucurist_home.html").read_text(encoding="utf-8", errors="replace")
-    monkeypatch.setattr("gridreport.learn.fetch_site", lambda url: (manucurist_html, [], "https://manucurist.com"))
+    acme_html = (FIXTURES / "acme_home.html").read_text(encoding="utf-8", errors="replace")
+    monkeypatch.setattr("gridreport.learn.fetch_site", lambda url: (acme_html, [], "https://acme.example"))
     monkeypatch.setattr("gridreport.learn.download_binary", lambda url, origin: None)
 
     from gridreport.learn import learn_command
 
     class FakeArgs:
-        url = "https://manucurist.com"
-        name = "manucurist"
+        url = "https://acme.example"
+        name = "acme"
         primary = secondary = accent = logo = None
 
     assert learn_command(FakeArgs()) == 0
-    assert (templates_root / "manucurist" / "theme.css").exists()
+    assert (templates_root / "acme" / "theme.css").exists()
 
-    meta = json.loads((templates_root / "manucurist" / "meta.json").read_text())
-    assert meta["colors"]["primary"] == "#004e42"
+    meta = json.loads((templates_root / "acme" / "meta.json").read_text())
+    assert meta["colors"]["primary"] == "#1f5c99"
 
     md_file = tmp_path / "report.md"
     md_file.write_text("# A Real Report\n\n" + ("Some paragraph content.\n\n" * 100) + "\n| a | b |\n|---|---|\n| 1 | 2 |\n")
     out_pdf = tmp_path / "report.pdf"
 
     result = subprocess.run(
-        [sys.executable, "-m", "gridreport.cli", "render", str(md_file), "-o", str(out_pdf), "--brand", "manucurist"],
+        [sys.executable, "-m", "gridreport.cli", "render", str(md_file), "-o", str(out_pdf), "--brand", "acme"],
         capture_output=True, text=True,
         env={**os.environ, "HOME": str(tmp_path)},
     )
@@ -1102,7 +1102,7 @@ Expected: PASS (all tests from Tasks 1-8)
 
 ```bash
 git add tests/test_integration.py
-git commit -m "Add end-to-end learn-then-render integration test against real site fixtures"
+git commit -m "Add end-to-end learn-then-render integration test against page fixtures"
 ```
 
 ---
@@ -1142,7 +1142,7 @@ Dispatch a second fresh subagent, no prior context, with this brief:
 > Verify the `gridreport` package at `GridReport-lite/gridreport/` actually implements the design spec at `GridReport-lite/docs/superpowers/specs/2026-08-04-reporting-lite-core-design.md`. Specifically check:
 > 1. Both commands (`gridreport learn <url>`, `gridreport render <file.md>`) work as specified, including all documented flags (`--name`, `--primary`/`--secondary`/`--accent`/`--logo` overrides on `learn`; `--brand`/`-o` on `render`).
 > 2. Error-handling behavior matches the spec exactly: unknown `--brand` lists available brands and exits 1; too-few-detected-colors on `learn` exits 1 with the documented message and does NOT write a partial template directory; missing `pandoc`/`weasyprint` prints install instructions rather than a raw traceback.
-> 3. The full test suite passes (`pytest -v`) and actually covers what the spec describes (colors+logo extraction against real fixtures, path-traversal prevention, SSRF scheme checks, end-to-end learn-then-render).
+> 3. The full test suite passes (`pytest -v`) and actually covers what the spec describes (colors+logo extraction against page fixtures, path-traversal prevention, SSRF scheme checks, end-to-end learn-then-render).
 > 4. No scope drift: confirm nothing implements font detection, recursive multi-level crawling, a database/SQLite store, or any web UI/skill/gridscan-plugin code — those are explicitly out of scope per the spec's Non-goals section and belong to separate future sub-projects.
 >
 > Report any gaps found. Fix them if they're small; if a gap is large enough to need real design discussion, stop and report it rather than improvising a fix.
@@ -1204,7 +1204,7 @@ prints the exact install command if either is missing.
 Run:
 ```bash
 python3 -m venv /tmp/gridreport-check
-/tmp/gridreport-check/bin/pip install -e /home/ahmed/Documents/GridReport-lite
+/tmp/gridreport-check/bin/pip install -e ~/Documents/GridReport-lite
 /tmp/gridreport-check/bin/gridreport --help
 ```
 Expected: help output showing both `learn` and `render` subcommands, no errors.

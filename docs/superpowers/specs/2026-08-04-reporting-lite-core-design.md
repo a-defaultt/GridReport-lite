@@ -6,9 +6,9 @@
 
 ## Background
 
-This project exists because doing this by hand once (curl a site, grep hex colors, download a logo, hand-write a CSS theme, wire it into a pandoc+weasyprint pipeline) worked well for two real brands (Manucurist, shopy-science.io) during the development of an earlier Claude Code skill (`md-to-pdf`). This project automates that manual process into a standalone, reusable tool.
+This project exists because doing this by hand once (curl a site, grep hex colors, download a logo, hand-write a CSS theme, wire it into a pandoc+weasyprint pipeline) worked well for two real brands during the development of an earlier Claude Code skill (`md-to-pdf`). This project automates that manual process into a standalone, reusable tool.
 
-It intentionally supersedes the pre-existing `/home/ahmed/Documents/GridReport` folder's scope for now. That folder describes an enterprise "report compiler platform" (custom IR, compiler passes, plugin SDK, multi-language SDKs, Postgres/Redis/MinIO infra, 19 RFCs) with zero actual implementation. That vision is deferred to a separate "reporting-pro" project plan, meant to be picked up in a different Claude session only if/when real usage of reporting-lite justifies that scale. This project lives in a fresh folder (`GridReport-lite`) and does not touch or depend on the old `GridReport` folder's docs or scaffolding.
+It intentionally supersedes the pre-existing `~/Documents/GridReport` folder's scope for now. That folder describes an enterprise "report compiler platform" (custom IR, compiler passes, plugin SDK, multi-language SDKs, Postgres/Redis/MinIO infra, 19 RFCs) with zero actual implementation. That vision is deferred to a separate "reporting-pro" project plan, meant to be picked up in a different Claude session only if/when real usage of reporting-lite justifies that scale. This project lives in a fresh folder (`GridReport-lite`) and does not touch or depend on the old `GridReport` folder's docs or scaffolding.
 
 ## Goals
 
@@ -36,7 +36,7 @@ GridReport-lite/
 │       └── default.css  # fallback theme, ships with the package
 ├── pyproject.toml       # console_scripts entry point: gridreport = gridreport.cli:main
 ├── tests/
-│   ├── fixtures/        # saved local HTML snapshots, no live network calls in tests
+│   ├── fixtures/        # local HTML pages, no live network calls in tests
 │   └── ...
 └── docs/superpowers/specs/   # this file and future design docs
 ```
@@ -66,10 +66,10 @@ Two commands sharing one rendering engine:
 `~/.gridreport/templates/<brand>/meta.json`:
 ```json
 {
-  "brand": "manucurist",
-  "source_url": "https://manucurist.com",
+  "brand": "acme",
+  "source_url": "https://acme.example",
   "learned_at": "2026-08-04T09:00:00Z",
-  "colors": {"primary": "#004E42", "secondary": "#20124d", "accent": "#FD7BDF"},
+  "colors": {"primary": "#1F5C99", "secondary": "#5b2a86", "accent": "#F2A65A"},
   "logo_file": "logo.png"
 }
 ```
@@ -78,19 +78,19 @@ Two commands sharing one rendering engine:
 
 ## Error handling
 
-- `render --brand <name>` where `<name>` doesn't exist under `~/.gridreport/templates/`: exit with an error that **lists the brands that do exist** (e.g. `Unknown brand 'foo'. Learned brands: manucurist, shopy-science. Run 'gridreport learn <url>' first, or omit --brand for the default theme.`). No silent fallback to the default theme when a brand was explicitly requested — that would hide a typo as a styling problem instead of surfacing a clear, correct error.
+- `render --brand <name>` where `<name>` doesn't exist under `~/.gridreport/templates/`: exit with an error that **lists the brands that do exist** (e.g. `Unknown brand 'foo'. Learned brands: acme, acme-labs. Run 'gridreport learn <url>' first, or omit --brand for the default theme.`). No silent fallback to the default theme when a brand was explicitly requested — that would hide a typo as a styling problem instead of surfacing a clear, correct error.
 - `learn` on a URL where fewer than 2 distinct brand-like colors are found: exit with an error explaining the limitation (see above) and pointing at the manual-override flags.
 - Missing `pandoc`/`weasyprint` at render time: same check-and-instruct behavior as the `md-to-pdf` skill (print the exact install command, don't auto-install).
 
 ## Testing
 
-- Unit tests for the extraction heuristic run against **saved local HTML fixtures** (snapshots of the Manucurist and shopy-science.io homepages already fetched during today's manual work, plus one synthetic "no hex colors, Tailwind-style" fixture to verify the failure-detection path). No live network calls in the test suite — tests aren't flaky or dependent on those real sites staying unchanged.
+- Unit tests for the extraction heuristic run against **saved local HTML fixtures** (two synthetic homepages, `acme_home.html` and `acme_labs_home.html`, plus one "no hex colors, Tailwind-style" fixture to verify the failure-detection path). No live network calls in the test suite — tests aren't flaky or dependent on real sites staying unchanged.
 - One integration test: run `learn` against a fixture, then `render` against a sample `.md` file, and check the output is a valid multi-page PDF (`pdfinfo` exit 0 + expected page count) — mirroring the verification approach already used during the `md-to-pdf` skill's development.
 
 ## Relationship to future sub-projects (not designed here)
 
 - **Web UI**: a small local web app in the style of the eval-viewer tool (clean, minimal, no heavy framework) that lets someone upload a `.md` file, pick or learn a brand, and download the rendered PDF. Calls the core engine; does not duplicate its logic.
 - **Claude Code skill**: lets Claude invoke `learn`/`render` conversationally. Supersedes today's `md-to-pdf` skill, since this core engine does everything that skill did plus brand-learning.
-- **gridscan plugin**: an optional post-scan step so any `shopyscan` run can auto-render its `.report.md` as a branded PDF, by calling `gridreport render` on the scan's own report output.
+- **gridscan plugin**: an optional post-scan step so any `gridscan` run can auto-render its `.report.md` as a branded PDF, by calling `gridreport render` on the scan's own report output.
 
 Each of the above gets its own short brainstorm-and-build cycle once the core engine exists and works.

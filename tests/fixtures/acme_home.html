@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- Synthetic shop homepage. Copies the awkward parts of a hosted-shop page:
+     repeated stylesheet links, protocol-relative URLs, colors inside JSON,
+     unclosed tags and a lot of gray. -->
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Acme | Everyday goods</title>
+  <meta property="og:image" content="//www.acme.example/cdn/shop/files/social-card.jpg?v=11">
+  <link rel="shortcut icon" href="//www.acme.example/cdn/shop/files/favicon.png?v=3" type="image/png">
+  <link rel="preload" as="style" href="//www.acme.example/cdn/shop/t/9/assets/base.css?v=101">
+  <link href="//www.acme.example/cdn/shop/t/9/assets/base.css?v=101" rel="stylesheet" type="text/css" media="all">
+  <link rel="stylesheet" href="//www.acme.example/cdn/shop/t/9/assets/base.css?v=101">
+  <link rel="stylesheet" href="//www.acme.example/cdn/shop/t/9/assets/component-card.css?v=102" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="//www.acme.example/cdn/shop/t/9/assets/component-card.css?v=102"></noscript>
+  <link rel="stylesheet" href="//www.acme.example/cdn/shop/t/9/assets/component-price.css?v=103">
+  <link rel="stylesheet" href="//www.acme.example/cdn/shop/t/9/assets/component-card.css?v=102">
+  <link rel="stylesheet" href="//www.acme.example/cdn/shop/t/9/assets/section-header.css?v=104">
+  <link rel="stylesheet" href="//www.acme.example/cdn/shop/t/9/assets/component-price.css?v=103">
+  <link rel="stylesheet" href="//www.acme.example/cdn/shop/t/9/assets/section-footer.css?v=105">
+  <link rel="stylesheet" href="//www.acme.example/cdn/shop/t/9/assets/component-slider.css?v=106">
+  <style>
+    :root { --brand: #1F5C99; --brand-dark: #5B2A86; --accent: #F2A65A; --ink: #111827; --line: #E5E7EB; }
+    .announcement { background: #1f5c99; color: #FFFFFF }
+    .button { background: #1F5C99; border: 1px solid #1f5c99; color: #ffffff }
+    .button--dark { background: #5b2a86 }
+    .badge { background: #F2A65A; color: #000000 }
+    body { color: #111827; background: #FFFFFF; border-color: #e5e7eb }
+    .muted { color: #6B7280 } .muted a { color: #6b7280 }
+  </style>
+  <script type="application/json" id="theme-settings">
+    {"colors":{"primary":"#1F5C99","dark":"#5B2A86","accent":"#f2a65a","text":"#111827","bg":"#FFFFFF"},"cart":"drawer","short":"#abc"}
+  </script>
+</head>
+<body class="template-index">
+  <div class="announcement" style="background:#1f5c99;color:#FFFFFF">Free delivery over 40
+  <header class="header" data-logo-width="120">
+    <a href="/" aria-label="Acme">
+      <img
+        src="//www.acme.example/cdn/shop/files/Acme-Logo-dark.png?height=34&v=1700000001"
+        srcset="//www.acme.example/cdn/shop/files/Acme-Logo-dark.png?height=68&v=1700000001 2x"
+        alt="Acme" height="34" loading="eager">
+    </a>
+    <nav><ul><li><a href="/collections/kitchen">Kitchen</a><li><a href="/collections/garden">Garden</a></ul></nav>
+  </header>
+  <main>
+    <section style="border-top:4px solid #5b2a86">
+      <h1 style="color:#5B2A86">New this month</h1>
+      <img src="//www.acme.example/cdn/shop/products/mug-01.jpg?v=21" alt="Blue mug" width="400">
+      <img src="//www.acme.example/cdn/shop/products/lamp-02.jpg?v=22" alt="Desk lamp" width="400">
+      <span class="badge" style="background:#f2a65a">New</span>
+      <a class="button" style="background:#1F5C99" href="/products/mug">Add to cart</a>
+      <p class="muted" style="color:#6b7280">Dishwasher safe &amp; made to last.
+    </section>
+  </main>
+  <footer style="background:#111827;color:#ffffff">
+    <a href="#newsletter">Newsletter</a> <a href="#a1b2c3d4e5">Terms</a>
+  </footer>
+</body>
+</html>

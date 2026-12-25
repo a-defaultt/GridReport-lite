@@ -4,8 +4,8 @@ from gridreport.template import sanitize_brand_name, write_template
 
 
 def test_sanitize_brand_name_accepts_normal_names():
-    assert sanitize_brand_name("manucurist") == "manucurist"
-    assert sanitize_brand_name("shopy-science") == "shopy-science"
+    assert sanitize_brand_name("acme") == "acme"
+    assert sanitize_brand_name("acme-labs") == "acme-labs"
 
 
 def test_sanitize_brand_name_rejects_path_traversal():
